@@ -290,9 +290,9 @@ markers and serve the folder over HTTP; the page then falls back to
 
 ## Using the sounds in a game engine
 
-All files are peak-normalised, which means **loudness differences are real** - a
-`ui_hover` is quieter than a `win` in RMS, and a `steam` hiss needs a lift. The
-suggested trims below bring each file toward -15 dBFS RMS; they are computed by
+All files are peak-normalised, which means **loudness differences are real** -
+`lose` sits at -11.71 dBFS RMS while `steam` sits at -18.75, a 7.04 dB spread
+across the pack. The suggested trims below bring each file toward -15 dBFS RMS; they are computed by
 `generate.py` from the measured RMS, so they are reproducible.
 
 ### Godot 4
