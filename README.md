@@ -10,6 +10,10 @@ Made by [Upstate Interactive](https://github.com/engincanklmci) ·
 python3 generate.py            # rewrites all 24 WAVs, byte-for-byte identical
 ```
 
+**Build log:** [docs/DEVLOG.md](docs/DEVLOG.md) — why peak normalisation left the pack
+7 dB uneven, why the fade runs before the peak is taken, and how the aliasing cap
+actually works.
+
 ---
 
 ## What this is
@@ -117,9 +121,10 @@ after they are written, not from the design intent.
 Every sound goes through the same pipeline in `render()`:
 
 1. **Voices.** `tone()` builds additive oscillators from partials (sine / saw /
-   square / triangle) with a hard cap: no partial above 44 % of Nyquist, so there
-   is no aliasing pile-up. Pitch glides are exponential and integrated with
-   `np.cumsum`, which keeps the frequency sweep continuous.
+   square / triangle) with a hard cap: no partial above 44 % of the sample rate
+   (19 404 Hz, 88 % of Nyquist), so there is no aliasing pile-up. Pitch glides are
+   exponential and integrated with `np.cumsum`, which keeps the frequency sweep
+   continuous.
 2. **Metal.** `bell_tone()` stacks inharmonic ratios (for example `1 / 2 / 2.42 /
    3 / 4.51 / 6.2` for the service bell) each with its own decay constant - that is
    what makes bells, ceramic cups and coins read as objects rather than beeps.
@@ -176,14 +181,15 @@ they match. Total audio is 755 610 bytes across the 24 files.
 ## What is in the repository
 
 ```
-generate.py          37 594   the generator (numpy + stdlib only)
+generate.py          37 610   the generator (numpy + stdlib only)
+docs/DEVLOG.md                build log: the measurements and the mistakes
 index.html        1 031 903   offline preview, all 24 WAVs embedded as base64
 README.md                     this file
 LICENSE              7 048   CC0-1.0 legal code
 wavs/*.wav         755 610   24 files, 44.1 kHz / 16-bit / mono
 cover-630x500.png   120 450   itch.io cover, exactly 630 x 500
 cover-anim.gif    2 002 660   itch.io animated cover, 630 x 500, 32 frames @ 90 ms
-cozy-arcade-sfx.zip         = wavs/ + README.md + LICENSE + index.html + generate.py
+cozy-arcade-sfx.zip         = wavs/ + README.md + LICENSE + index.html + generate.py + docs/
 ```
 
 The zip is the itch.io download bundle; rebuild it with:
@@ -191,8 +197,8 @@ The zip is the itch.io download bundle; rebuild it with:
 ```bash
 rm -f cozy-arcade-sfx.zip
 COPYFILE_DISABLE=1 zip -X -r -q cozy-arcade-sfx.zip \
-  README.md LICENSE index.html generate.py wavs -x '*.DS_Store' -x '._*'
-unzip -l cozy-arcade-sfx.zip   # 24 wavs + 4 files + wavs/ entry, no __MACOSX, no ._ entries
+  README.md LICENSE index.html generate.py docs wavs -x '*.DS_Store' -x '*._*'
+unzip -l cozy-arcade-sfx.zip   # 24 wavs + 5 files + wavs/ + docs/ entries, no __MACOSX, no ._ entries
 ```
 
 The covers are built from the shipped audio: the waveform you see is the min/max of the
