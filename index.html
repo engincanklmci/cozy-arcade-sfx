@@ -79,7 +79,25 @@
   footer b{color:var(--cream);font-weight:400}
   footer a{color:var(--amber)}
   .tr{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line2);font-size:13.5px}
+  .panel{border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:3px;
+    background:rgba(0,0,0,.26);padding:16px 18px 14px;margin:14px 0 2px}
+  .panel[hidden]{display:none}
+  .ptitle{margin:0;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--amber)}
+  .pbody{margin:10px 0 0;font-size:14.5px;line-height:1.6;color:var(--cream);max-width:66ch}
+  .ptr{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line2);font-size:13px;
+    line-height:1.6;color:var(--dim);max-width:70ch}
+  .ptr b{color:var(--cream);font-weight:400}
+  .pacts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+  a.big{text-decoration:none;display:inline-flex;align-items:center;line-height:1.2}
+  .pnote{margin:10px 0 0;font-size:11px;letter-spacing:.06em;color:var(--dim);
+    font-family:ui-monospace,Menlo,Consolas,monospace}
   @media (max-width:560px){h1{font-size:24px}.bar{gap:9px}}
+  @media (pointer:coarse),(max-width:560px){
+    .bar>button,.bar>label,input[type=range]{min-height:44px}
+    .play{width:44px;height:44px;font-size:15px}
+    .foot a.dl{display:inline-flex;align-items:center;min-height:44px;padding:0 9px}
+    .pacts a.big,.pacts button{min-height:44px}
+  }
 </style>
 </head>
 <body>
@@ -105,8 +123,23 @@
 <div class="bar">
   <button class="big" id="rhythm" aria-pressed="false">Play all as a rhythm</button>
   <button class="ghost" id="stop">Stop</button>
+  <button class="ghost" id="supportBtn" aria-expanded="false" aria-controls="support">Support the studio</button>
   <label class="vol">Volume <input type="range" id="volume" min="0" max="100" value="70"></label>
   <span class="vol">Rhythm 96 BPM</span>
+</div>
+<div class="panel" id="support" hidden>
+  <p class="ptitle">Support the studio</p>
+  <p class="pbody">Cozy Arcade SFX is free and stays free. If these sounds saved you an afternoon,
+    a tip on the itch.io page keeps the next pack coming &mdash; name your own price, including nothing.</p>
+  <p class="ptr"><b>Türkçe.</b> Cozy Arcade SFX ücretsiz ve ücretsiz kalacak. Bu sesler
+    sana bir öğleden sonra kazandırdıysa, itch.io sayfasındaki bahşiş bir sonraki paketi getirir &mdash;
+    fiyatı sen söylersin, sıfır da olur.</p>
+  <div class="pacts">
+    <a class="big" id="supLink" href="https://engincanklmci.itch.io/cozy-arcade-sfx"
+       target="_blank" rel="noopener noreferrer">Open the itch.io page</a>
+    <button class="ghost" id="supClose">Hide</button>
+  </div>
+  <p class="pnote">Opens in your browser &middot; this page never connects</p>
 </div>
 <p id="status">Press <b>1-9</b>, <b>Q-P</b> or <b>A S D F G</b> to play a sound. Waveforms are drawn from the real file bytes.</p>
 <div class="seq" id="seq" aria-hidden="true"></div>
@@ -432,10 +465,28 @@ rhythmBtn.addEventListener("click", () => { rhythmOn ? endRhythm() : startRhythm
 document.getElementById("stop").addEventListener("click", () => { endRhythm(); stopAll(); });
 volEl.addEventListener("input", () => { if (master) { master.gain.value = (+volEl.value) / 100; } });
 
+/* ---------- support panel ----------
+   The itch.io link is a plain anchor: this page keeps its zero-network promise,
+   so the ask only leaves the file when the visitor taps it themselves. */
+const supportBtn = document.getElementById("supportBtn");
+const supportPanel = document.getElementById("support");
+function showSupport(open) {
+  supportPanel.hidden = !open;
+  supportBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  /* on a 360px phone the bar is above the fold but the panel would open just under it */
+  if (open) { supportPanel.scrollIntoView({ block: "nearest" }); }
+}
+supportBtn.addEventListener("click", () => { showSupport(supportPanel.hidden); });
+document.getElementById("supClose").addEventListener("click", () => { showSupport(false); supportBtn.focus(); });
+
 /* ---------- keyboard layer ---------- */
 document.addEventListener("keydown", ev => {
   if (ev.metaKey || ev.ctrlKey || ev.altKey || ev.repeat) { return; }
   if (ev.target && /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) { return; }
+  if (ev.key === "Escape") {
+    if (!supportPanel.hidden) { showSupport(false); supportBtn.focus(); }
+    return;
+  }
   const name = kbMap[ev.key.toLowerCase()];
   if (name) { ev.preventDefault(); trigger(name); }
   if (ev.key === " ") { ev.preventDefault(); rhythmOn ? endRhythm() : startRhythm(); }
